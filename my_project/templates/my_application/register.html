@@ -1,0 +1,328 @@
+{% extends 'my_application/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Registration Header -->
+<section class="page-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="page-title text-white">Register for {{ event.title }}</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-white-50">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'event_list' %}" class="text-white-50">Events</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'event_detail' event.slug %}" class="text-white-50">{{ event.title }}</a></li>
+                        <li class="breadcrumb-item active text-white" aria-current="page">Register</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Registration Form Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <div class="mb-4">
+                            <h3 class="card-title">
+                                <i class="fas fa-user-plus me-2 text-primary"></i>Registration Form
+                            </h3>
+                            <p class="text-muted">
+                                Please fill out the form below to register for {{ event.title }}. 
+                                All fields marked with * are required.
+                            </p>
+                        </div>
+
+                        <form method="post" id="registrationForm" novalidate>
+                            {% csrf_token %}
+                            
+                            <!-- Personal Information -->
+                            <div class="mb-5">
+                                <h5 class="section-subtitle mb-3">
+                                    <i class="fas fa-user me-2 text-primary"></i>Personal Information
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                                            First Name *
+                                        </label>
+                                        {{ form.first_name }}
+                                        {% if form.first_name.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.first_name.errors|join:", " }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                                            Last Name *
+                                        </label>
+                                        {{ form.last_name }}
+                                        {% if form.last_name.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.last_name.errors|join:", " }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.email.id_for_label }}" class="form-label">
+                                            Email Address *
+                                        </label>
+                                        {{ form.email }}
+                                        {% if form.email.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.email.errors|join:", " }}
+                                        </div>
+                                        {% endif %}
+                                        <div class="form-text">
+                                            We'll send your confirmation and QR code to this email.
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.phone.id_for_label }}" class="form-label">
+                                            Phone Number *
+                                        </label>
+                                        {{ form.phone }}
+                                        {% if form.phone.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.phone.errors|join:", " }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.organization.id_for_label }}" class="form-label">
+                                            Organization
+                                        </label>
+                                        {{ form.organization }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.job_title.id_for_label }}" class="form-label">
+                                            Job Title
+                                        </label>
+                                        {{ form.job_title }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Ticket Selection -->
+                            <div class="mb-5">
+                                <h5 class="section-subtitle mb-3">
+                                    <i class="fas fa-ticket-alt me-2 text-primary"></i>Ticket Selection
+                                </h5>
+                                <label for="{{ form.ticket_type.id_for_label }}" class="form-label">
+                                    Ticket Type *
+                                </label>
+                                {{ form.ticket_type }}
+                                {% if form.ticket_type.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.ticket_type.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Select the type of ticket you would like to purchase.
+                                </div>
+                            </div>
+
+                            <!-- Special Requirements -->
+                            <div class="mb-5">
+                                <h5 class="section-subtitle mb-3">
+                                    <i class="fas fa-heart me-2 text-primary"></i>Special Requirements
+                                </h5>
+                                <div class="mb-3">
+                                    <label for="{{ form.dietary_requirements.id_for_label }}" class="form-label">
+                                        Dietary Requirements
+                                    </label>
+                                    {{ form.dietary_requirements }}
+                                    <div class="form-text">
+                                        Please let us know about any dietary restrictions or allergies.
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="{{ form.accessibility_requirements.id_for_label }}" class="form-label">
+                                        Accessibility Requirements
+                                    </label>
+                                    {{ form.accessibility_requirements }}
+                                    <div class="form-text">
+                                        Please specify any accessibility needs you may have.
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="{{ form.special_requests.id_for_label }}" class="form-label">
+                                        Special Requests
+                                    </label>
+                                    {{ form.special_requests }}
+                                    <div class="form-text">
+                                        Any other special requests or comments.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Emergency Contact -->
+                            <div class="mb-5">
+                                <h5 class="section-subtitle mb-3">
+                                    <i class="fas fa-phone me-2 text-primary"></i>Emergency Contact
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.emergency_contact_name.id_for_label }}" class="form-label">
+                                            Contact Name
+                                        </label>
+                                        {{ form.emergency_contact_name }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.emergency_contact_phone.id_for_label }}" class="form-label">
+                                            Contact Phone
+                                        </label>
+                                        {{ form.emergency_contact_phone }}
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="{{ form.emergency_contact_relationship.id_for_label }}" class="form-label">
+                                        Relationship
+                                    </label>
+                                    {{ form.emergency_contact_relationship }}
+                                </div>
+                            </div>
+
+                            <!-- Terms and Conditions -->
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    {{ form.accept_terms }}
+                                    <label class="form-check-label" for="{{ form.accept_terms.id_for_label }}">
+                                        I agree to the <a href="#" target="_blank">Terms and Conditions</a> and 
+                                        <a href="#" target="_blank">Privacy Policy</a> *
+                                    </label>
+                                </div>
+                                {% if form.accept_terms.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.accept_terms.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-paper-plane me-2"></i>Complete Registration
+                                </button>
+                            </div>
+                            
+                            <div class="text-center mt-3">
+                                <a href="{% url 'event_detail' event.slug %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Event Details
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('registrationForm');
+    const emailInput = document.getElementById('{{ form.email.id_for_label }}');
+    const phoneInput = document.getElementById('{{ form.phone.id_for_label }}');
+    
+    // Email validation on blur
+    emailInput.addEventListener('blur', function() {
+        const email = this.value;
+        if (email) {
+            fetch('{% url "validate_email" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: `email=${encodeURIComponent(email)}&event_slug={{ event.slug }}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.valid) {
+                    this.classList.add('is-invalid');
+                    // Show error message
+                    let errorDiv = this.parentNode.querySelector('.invalid-feedback');
+                    if (!errorDiv) {
+                        errorDiv = document.createElement('div');
+                        errorDiv.className = 'invalid-feedback d-block';
+                        this.parentNode.appendChild(errorDiv);
+                    }
+                    errorDiv.textContent = data.message;
+                } else {
+                    this.classList.remove('is-invalid');
+                }
+            });
+        }
+    });
+    
+    // Phone validation
+    phoneInput.addEventListener('blur', function() {
+        const phone = this.value;
+        const digits = phone.replace(/\D/g, '');
+        if (digits.length < 10) {
+            this.classList.add('is-invalid');
+        } else {
+            this.classList.remove('is-invalid');
+        }
+    });
+    
+    // Form submission validation
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        
+        // Check required fields
+        const requiredFields = form.querySelectorAll('[required]');
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                isValid = false;
+                field.classList.add('is-invalid');
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        // Check email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(emailInput.value)) {
+            isValid = false;
+            emailInput.classList.add('is-invalid');
+        }
+        
+        // Check phone format
+        const phoneDigits = phoneInput.value.replace(/\D/g, '');
+        if (phoneDigits.length < 10) {
+            isValid = false;
+            phoneInput.classList.add('is-invalid');
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+            // Scroll to first error
+            const firstError = form.querySelector('.is-invalid');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstError.focus();
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

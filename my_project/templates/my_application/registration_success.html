@@ -1,0 +1,123 @@
+{% extends 'my_application/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Success Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-lg">
+                    <div class="card-body text-center p-5">
+                        <!-- Success Icon -->
+                        <div class="success-icon mb-4">
+                            <i class="fas fa-check-circle text-success" style="font-size: 5rem;"></i>
+                        </div>
+                        
+                        <h1 class="display-4 fw-bold mb-3">Registration Successful!</h1>
+                        <p class="lead text-muted mb-4">
+                            Thank you for registering for <strong>{{ event.title }}</strong>. 
+                            Your registration has been confirmed.
+                        </p>
+                        
+                        <!-- Registration Details -->
+                        <div class="registration-details bg-light p-4 rounded mb-4">
+                            <div class="row">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    <h6 class="text-muted mb-2">Registration ID</h6>
+                                    <p class="fw-bold">{{ registration.registration_id }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted mb-2">Attendee</h6>
+                                    <p class="fw-bold">{{ registration.get_full_name }}</p>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    <h6 class="text-muted mb-2">Event</h6>
+                                    <p class="fw-bold">{{ event.title }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted mb-2">Date & Time</h6>
+                                    <p class="fw-bold">
+                                        {{ event.event_date|date:"F d, Y" }}<br>
+                                        {{ event.start_time|date:"g:i A" }} - {{ event.end_time|date:"g:i A" }}
+                                    </p>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    <h6 class="text-muted mb-2">Ticket Type</h6>
+                                    <p class="fw-bold">{{ registration.ticket_type.name|default:"N/A" }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted mb-2">Amount Paid</h6>
+                                    <p class="fw-bold">${{ registration.payment_amount }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- QR Code -->
+                        {% if registration.qr_code %}
+                        <div class="qr-section mb-4">
+                            <h5 class="mb-3">Your QR Code Ticket</h5>
+                            <div class="qr-code-wrapper bg-white p-3 d-inline-block rounded shadow-sm">
+                                <img src="{{ registration.qr_code.url }}" alt="QR Code" class="qr-code" style="max-width: 200px;">
+                            </div>
+                            <p class="text-muted mt-2">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Present this QR code at the event for quick check-in
+                            </p>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                            <a href="{% url 'download_qr_code' registration.registration_id %}" 
+                               class="btn btn-primary btn-lg">
+                                <i class="fas fa-download me-2"></i>Download QR Code
+                            </a>
+                            <a href="{% url 'event_detail' event.slug %}" class="btn btn-outline-primary btn-lg">
+                                <i class="fas fa-calendar me-2"></i>View Event Details
+                            </a>
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-home me-2"></i>Back to Home
+                            </a>
+                        </div>
+                        
+                        <!-- Email Confirmation Notice -->
+                        <div class="alert alert-info mt-4 text-start">
+                            <i class="fas fa-envelope me-2"></i>
+                            <strong>Confirmation Email Sent!</strong><br>
+                            A confirmation email with your QR code ticket has been sent to 
+                            <strong>{{ registration.email }}</strong>. Please check your inbox 
+                            (and spam folder) for this important email.
+                        </div>
+                        
+                        <!-- Important Information -->
+                        <div class="important-info mt-4 text-start">
+                            <h5 class="mb-3">Important Information</h5>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Please arrive at least 30 minutes before the event starts
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Bring a valid ID and this QR code for check-in
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    For any questions, contact us at support@eventhub.com
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Registration Confirmed - {{ event.title }}</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f3f4f6; color: #1f2937; padding: 20px; line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); padding: 30px; text-align: center; color: white; }
+        .header h1 { margin: 0; font-size: 24px; font-weight: bold; }
+        .content { padding: 30px; }
+        .details-box { background-color: #f9fafb; padding: 20px; border-radius: 6px; margin: 20px 0; border: 1px solid #e5e7eb; }
+        .details-box h3 { margin-top: 0; color: #4f46e5; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
+        .details-row { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .details-label { font-weight: bold; color: #4b5563; }
+        .details-value { text-align: right; }
+        .qr-section { text-align: center; margin: 30px 0; }
+        .btn { display: inline-block; padding: 12px 24px; background: #6366f1; color: white !important; text-decoration: none; border-radius: 6px; font-weight: bold; }
+        .footer { text-align: center; padding: 20px; font-size: 12px; color: #9ca3af; background-color: #f9fafb; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Registration Confirmed!</h1>
+        </div>
+        <div class="content">
+            <p>Dear {{ attendee_name }},</p>
+            <p>Thank you for registering for <strong>{{ event.title }}</strong>. We are excited to have you join us. Your registration has been successfully confirmed, and your details are listed below.</p>
+            
+            <div class="details-box">
+                <h3>Event Details</h3>
+                <div class="details-row">
+                    <span class="details-label">Date:</span>
+                    <span class="details-value">{{ event.event_date|date:"F d, Y" }}</span>
+                </div>
+                <div class="details-row">
+                    <span class="details-label">Time:</span>
+                    <span class="details-value">{{ event.start_time|date:"g:i A" }} - {{ event.end_time|date:"g:i A" }}</span>
+                </div>
+                <div class="details-row">
+                    <span class="details-label">Venue:</span>
+                    <span class="details-value">{{ event.venue_name }}, {{ event.venue_city }}</span>
+                </div>
+                <div class="details-row">
+                    <span class="details-label">Address:</span>
+                    <span class="details-value">{{ event.venue_address }}</span>
+                </div>
+            </div>
+
+            <div class="details-box">
+                <h3>Registration Info</h3>
+                <div class="details-row">
+                    <span class="details-label">Registration ID:</span>
+                    <span class="details-value" style="font-family: monospace; font-size: 13px;">{{ registration.registration_id }}</span>
+                </div>
+                <div class="details-row">
+                    <span class="details-label">Ticket Type:</span>
+                    <span class="details-value">{{ registration.ticket_type.name }}</span>
+                </div>
+                <div class="details-row">
+                    <span class="details-label">Amount Paid:</span>
+                    <span class="details-value">${{ registration.payment_amount }}</span>
+                </div>
+            </div>
+
+            <div class="qr-section">
+                <p>Please present the QR code ticket attached to this email (or downloaded from your success page) at the reception desk for a quick check-in.</p>
+                <p><a href="http://127.0.0.1:8000/registration/success/{{ registration.registration_id }}/" class="btn">View & Download QR Code Ticket</a></p>
+            </div>
+
+            <p>If you have any questions or require assistance, please feel free to reach out to us at info@eventhub.com.</p>
+            <p>See you at the event!</p>
+            <p>Best regards,<br>The EventHub Team</p>
+        </div>
+        <div class="footer">
+            <p>&copy; {% now "Y" %} EventHub. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

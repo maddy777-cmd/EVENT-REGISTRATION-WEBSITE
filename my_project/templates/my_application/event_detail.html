@@ -1,0 +1,277 @@
+{% extends 'my_application/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Event Header -->
+<section class="event-header" {% if event.venue_image %}style="background-image: url('{{ event.venue_image.url }}');"{% endif %}>
+    <div class="event-header-overlay"></div>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-white-50">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'event_list' %}" class="text-white-50">Events</a></li>
+                        <li class="breadcrumb-item active text-white" aria-current="page">{{ event.title }}</li>
+                    </ol>
+                </nav>
+                <h1 class="event-title display-4 fw-bold text-white mb-3">{{ event.title }}</h1>
+                <div class="event-meta text-white-50 mb-4">
+                    <span class="me-3">
+                        <i class="fas fa-calendar me-2"></i>{{ event.event_date|date:"F d, Y" }}
+                    </span>
+                    <span class="me-3">
+                        <i class="fas fa-clock me-2"></i>{{ event.start_time|date:"g:i A" }} - {{ event.end_time|date:"g:i A" }}
+                    </span>
+                    <span>
+                        <i class="fas fa-map-marker-alt me-2"></i>{{ event.venue_name }}, {{ event.venue_city }}
+                    </span>
+                </div>
+                <div class="event-status">
+                    {% if registration_open %}
+                    <span class="badge bg-success fs-6">
+                        <i class="fas fa-check-circle me-1"></i>Registration Open
+                    </span>
+                    <span class="text-white-50 ms-2">
+                        {{ available_spots }} spots available
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger fs-6">
+                        <i class="fas fa-times-circle me-1"></i>Registration Closed
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Event Content -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <!-- About Event -->
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body">
+                        <h3 class="card-title h4 mb-3">
+                            <i class="fas fa-info-circle me-2 text-primary"></i>About This Event
+                        </h3>
+                        <div class="event-description">
+                            {{ event.description|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schedule -->
+                {% if schedules %}
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body">
+                        <h3 class="card-title h4 mb-4">
+                            <i class="fas fa-calendar-alt me-2 text-primary"></i>Schedule
+                        </h3>
+                        <div class="schedule-list">
+                            {% for schedule in schedules %}
+                            <div class="schedule-item mb-3 pb-3 border-bottom">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="schedule-time">
+                                            <i class="fas fa-clock me-2 text-primary"></i>
+                                            {{ schedule.start_time|date:"g:i A" }} - {{ schedule.end_time|date:"g:i A" }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <h5 class="schedule-title">{{ schedule.title }}</h5>
+                                        {% if schedule.description %}
+                                        <p class="schedule-description text-muted">{{ schedule.description|truncatewords:20 }}</p>
+                                        {% endif %}
+                                        <div class="schedule-meta">
+                                            {% if schedule.speaker %}
+                                            <span class="me-3">
+                                                <i class="fas fa-user me-1 text-primary"></i>{{ schedule.speaker.name }}
+                                            </span>
+                                            {% endif %}
+                                            {% if schedule.location %}
+                                            <span>
+                                                <i class="fas fa-map-pin me-1 text-primary"></i>{{ schedule.location }}
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Speakers -->
+                {% if speakers %}
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body">
+                        <h3 class="card-title h4 mb-4">
+                            <i class="fas fa-microphone-alt me-2 text-primary"></i>Speakers
+                        </h3>
+                        <div class="row">
+                            {% for speaker in speakers %}
+                            <div class="col-md-6 mb-3">
+                                <div class="speaker-card d-flex align-items-center p-3 rounded bg-light">
+                                    <div class="speaker-image-wrapper me-3">
+                                        {% if speaker.photo %}
+                                        <img src="{{ speaker.photo.url }}" class="speaker-image rounded-circle" alt="{{ speaker.name }}">
+                                        {% else %}
+                                        <div class="speaker-image-placeholder rounded-circle">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="speaker-info">
+                                        <h6 class="speaker-name fw-bold mb-1">{{ speaker.name }}</h6>
+                                        <p class="speaker-title text-muted small mb-0">
+                                            {{ speaker.title }}{% if speaker.company %} at {{ speaker.company }}{% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Venue Information -->
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body">
+                        <h3 class="card-title h4 mb-3">
+                            <i class="fas fa-building me-2 text-primary"></i>Venue Information
+                        </h3>
+                        <div class="venue-info">
+                            <p class="mb-2">
+                                <strong><i class="fas fa-building me-2"></i>Venue:</strong>
+                                {{ event.venue_name }}
+                            </p>
+                            <p class="mb-2">
+                                <strong><i class="fas fa-map-marker-alt me-2"></i>Address:</strong>
+                                {{ event.venue_address }}
+                            </p>
+                            <p class="mb-0">
+                                <strong><i class="fas fa-city me-2"></i>City:</strong>
+                                {{ event.venue_city }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQs -->
+                {% if faqs %}
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body">
+                        <h3 class="card-title h4 mb-4">
+                            <i class="fas fa-question-circle me-2 text-primary"></i>Frequently Asked Questions
+                        </h3>
+                        <div class="accordion" id="faqAccordion">
+                            {% for faq in faqs %}
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                                    <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" 
+                                            type="button" data-bs-toggle="collapse" 
+                                            data-bs-target="#collapse{{ forloop.counter }}">
+                                        {{ faq.question }}
+                                    </button>
+                                </h2>
+                                <div id="collapse{{ forloop.counter }}" 
+                                     class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" 
+                                     data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        {{ faq.answer|linebreaks }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Registration Card -->
+                <div class="card sticky-top shadow" style="top: 100px; z-index: 100;">
+                    <div class="card-body p-4">
+                        <h4 class="card-title mb-4">
+                            <i class="fas fa-ticket-alt me-2 text-primary"></i>Register Now
+                        </h4>
+                        
+                        {% if registration_open %}
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Available Spots:</span>
+                                <strong class="text-success">{{ available_spots }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Registration Deadline:</span>
+                                <strong>{{ event.registration_deadline|date:"M d, Y" }}</strong>
+                            </div>
+                            {% if event.registration_fee > 0 %}
+                            <div class="d-flex justify-content-between">
+                                <span>Starting from:</span>
+                                <strong>${{ event.registration_fee }}</strong>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Ticket Types -->
+                        {% if ticket_types %}
+                        <div class="mb-4">
+                            <h6 class="mb-3">Available Tickets:</h6>
+                            {% for ticket in ticket_types %}
+                            {% if ticket.is_available %}
+                            <div class="ticket-option mb-3 p-3 border rounded bg-light">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ ticket.name }}</h6>
+                                        {% if ticket.description %}
+                                        <small class="text-muted">{{ ticket.description|truncatewords:10 }}</small>
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="h5 mb-0 text-primary">${{ ticket.price }}</div>
+                                        <small class="text-muted">{{ ticket.quantity_available }} left</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <a href="{% url 'register_event' event.slug %}" class="btn btn-primary btn-lg w-100 mb-3 shadow">
+                            <i class="fas fa-ticket-alt me-2"></i>Register Now
+                        </a>
+
+                        <div class="text-center">
+                            <small class="text-muted">
+                                <i class="fas fa-shield-alt me-1"></i>Secure registration with instant confirmation
+                            </small>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning text-center">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Registration is currently closed.
+                        </div>
+                        {% if event.registration_deadline %}
+                        <p class="text-center text-muted">
+                            Registration deadline was {{ event.registration_deadline|date:"M d, Y" }}
+                        </p>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

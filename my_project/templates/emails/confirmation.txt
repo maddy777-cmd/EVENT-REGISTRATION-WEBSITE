@@ -1,0 +1,25 @@
+Dear {{ attendee_name }},
+
+Thank you for registering for {{ event.title }}. We are excited to have you join us. Your registration has been successfully confirmed.
+
+--- EVENT DETAILS ---
+Event: {{ event.title }}
+Date: {{ event.event_date|date:"F d, Y" }}
+Time: {{ event.start_time|date:"g:i A" }} - {{ event.end_time|date:"g:i A" }}
+Venue: {{ event.venue_name }}, {{ event.venue_city }}
+Address: {{ event.venue_address }}
+
+--- REGISTRATION DETAILS ---
+Registration ID: {{ registration.registration_id }}
+Ticket Type: {{ registration.ticket_type.name }}
+Amount Paid: ${{ registration.payment_amount }}
+
+To download your QR code ticket, please visit the registration success page:
+http://127.0.0.1:8000/registration/success/{{ registration.registration_id }}/
+
+Please arrive at least 30 minutes before the event starts. Remember to bring a valid ID and your QR code ticket for quick check-in.
+
+If you have any questions or require assistance, please reach out to us at info@eventhub.com.
+
+Best regards,
+The EventHub Team

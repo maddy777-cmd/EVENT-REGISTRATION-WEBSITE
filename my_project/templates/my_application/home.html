@@ -1,0 +1,162 @@
+{% extends 'my_application/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-8">
+                <div class="hero-content">
+                    <h1 class="hero-title display-3 fw-bold mb-4 animate__animated animate__fadeInUp">
+                        Discover & Register for <span class="text-primary">Amazing Events</span>
+                    </h1>
+                    <p class="hero-subtitle lead mb-4 animate__animated animate__fadeInUp animate__delay-1s">
+                        Find conferences, workshops, seminars, and more. Register easily and get instant confirmation with QR code tickets.
+                    </p>
+                    <div class="d-flex gap-3 flex-wrap animate__animated animate__fadeInUp animate__delay-2s">
+                        <a href="{% url 'event_list' %}" class="btn btn-primary btn-lg px-4 shadow">
+                            <i class="fas fa-calendar-check me-2"></i>Browse Events
+                        </a>
+                        <a href="{% url 'contact' %}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="fas fa-envelope me-2"></i>Contact Us
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Decorative Elements -->
+    <div class="hero-shape">
+        <svg viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#ffffff" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,165.3C1248,171,1344,149,1392,138.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+        </svg>
+    </div>
+</section>
+
+<!-- Upcoming Events Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Upcoming Events</h2>
+            <p class="section-subtitle">Don't miss out on these exciting opportunities</p>
+            <div class="section-divider"></div>
+        </div>
+        
+        <div class="row">
+            {% for event in upcoming_events %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card event-card h-100 shadow-sm hover-shadow">
+                    {% if event.venue_image %}
+                    <img src="{{ event.venue_image.url }}" class="card-img-top" alt="{{ event.title }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <div class="card-img-top bg-gradient-primary d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-calendar-alt text-white" style="font-size: 4rem; opacity: 0.8;"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-primary">{{ event.status|title }}</span>
+                            <small class="text-muted">
+                                <i class="fas fa-users me-1"></i>{{ event.get_available_spots }} spots
+                            </small>
+                        </div>
+                        <h5 class="card-title fw-bold">{{ event.title }}</h5>
+                        <p class="card-text text-muted">{{ event.short_description|truncatewords:20 }}</p>
+                        <div class="event-meta mb-3">
+                            <p class="mb-2">
+                                <i class="fas fa-calendar me-2 text-primary"></i>{{ event.event_date|date:"F d, Y" }}
+                            </p>
+                            <p class="mb-2">
+                                <i class="fas fa-clock me-2 text-primary"></i>{{ event.start_time|date:"g:i A" }}
+                            </p>
+                            <p class="mb-0">
+                                <i class="fas fa-map-marker-alt me-2 text-primary"></i>{{ event.venue_city }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3 px-3">
+                        <a href="{% url 'event_detail' event.slug %}" class="btn btn-outline-primary w-100">
+                            View Details <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center shadow-sm">
+                    <i class="fas fa-info-circle me-2"></i>No upcoming events at the moment. Check back later!
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if upcoming_events %}
+        <div class="text-center mt-4">
+            <a href="{% url 'event_list' %}" class="btn btn-primary btn-lg shadow">
+                View All Events <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Why Choose EventHub?</h2>
+            <p class="section-subtitle">Making event registration simple and efficient</p>
+            <div class="section-divider"></div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="feature-card text-center p-4 bg-white rounded shadow-sm h-100">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h5 class="fw-bold">Easy Discovery</h5>
+                    <p class="text-muted">Find events that match your interests with our powerful search and filter options.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-card text-center p-4 bg-white rounded shadow-sm h-100">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <h5 class="fw-bold">Instant Registration</h5>
+                    <p class="text-muted">Register for events in minutes and receive instant confirmation with QR code tickets.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-card text-center p-4 bg-white rounded shadow-sm h-100">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h5 class="fw-bold">Smart Management</h5>
+                    <p class="text-muted">Organizers can easily manage events, track registrations, and generate reports.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3 class="mb-3 fw-bold">Ready to host your event?</h3>
+                <p class="lead mb-0">Contact us to learn more about our event management solutions.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{% url 'contact' %}" class="btn btn-light btn-lg shadow">
+                    Get in Touch <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
